@@ -1,0 +1,27 @@
+# Vérification sous GNOME Wayland
+
+Pour la recette complète, utiliser une session GNOME Wayland avec l’extension installée et activée.
+
+## Résultats du 30 novembre 2026
+
+Sous GNOME 50.1 dans une session Wayland isolée, le raccourci global a ouvert MyClips. Le texte Unicode et le PNG ont été capturés et recopiés avec Entrée depuis le champ de recherche. Les données du presse-papiers après recopie étaient identiques aux données de test. La pause et le cycle de désactivation puis de réactivation ont aussi été vérifiés. Le texte proposé par un client Wayland a été capturé en l’absence du marqueur `x-kde-passwordManagerHint` et ignoré en sa présence. Le test graphique GTK a validé le rendu de l’historique dans un affichage virtuel séparé.
+
+Il reste à exécuter la recette complète sur GNOME 50.1 en session ordinaire, dont le verrouillage, la capture XWayland et l’essai avec un gestionnaire de mots de passe. GNOME 46 reste à revérifier.
+
+## Recette
+
+1. Copier un texte Unicode dans une application Wayland. Ouvrir MyClips depuis le menu et Super+Maj+V. Le texte apparaît une seule fois. Copier depuis une application XWayland et vérifier également.
+2. Copier une image depuis une application qui offre image/png ou image/jpeg, puis vérifier miniature et aperçu agrandi. Sélectionner l'image, attendre la fermeture de la fenêtre et coller dans un éditeur d'images.
+3. Rechercher un texte après le 240e caractère, naviguer avec les flèches, Entrée pour recopier, puis Ctrl+V dans une autre application. Échap ferme la fenêtre. Le texte copié doit être identique à l'original.
+4. Copier A, puis B, puis A : deux éléments ; A en tête. Épingler A, répéter : il reste favori.
+5. Pause depuis la fenêtre puis depuis le menu : aucune nouvelle entrée pendant la pause, y compris un changement du presse-papiers à proximité du clic. Reprendre puis copier un nouveau contenu.
+6. Limiter à deux éléments ; vérifier l'éviction du plus ancien non favori. Épingler les deux, copier un troisième : blocage visible, aucune perte. Supprimer un favori puis copier : reprise.
+7. Réduire la limite en dessous du volume des favoris : refus explicite, limites et historique inchangés. Copier une image plus grosse que la limite : refus, pas d'éviction.
+8. Effacement total : annuler laisse l'historique intact ; confirmer supprime textes, images et favoris, y compris la demande de restauration en attente. Le presse-papiers actuel n'est pas effacé.
+9. Fermer, rouvrir et redémarrer la session : historique et pause conservés ; capture disponible après activation de l'extension.
+10. Désactiver/réactiver l'extension plusieurs fois : un seul menu et un seul raccourci, pas de capture une fois désactivée. La fenêtre indique la déconnexion après cinq secondes.
+11. Modifier le raccourci dans les préférences. Tester une combinaison disponible puis une combinaison en conflit ; vérifier le signalement.
+12. Copier depuis un gestionnaire de mots de passe émettant x-kde-passwordManagerHint : aucune capture. Les applications sans marqueur ne peuvent pas être identifiées automatiquement. Vérifier l'absence de capture pendant le verrouillage de session.
+13. Vérifier thème clair/sombre, petite fenêtre, longs textes sans espace, historique vide, filtre sans résultat et gros historique. Les boutons étoile, suppression et aperçu ne doivent pas restaurer accidentellement le contenu.
+
+Limites connues : un changement de presse-papiers plus rapide que la lecture asynchrone peut être manqué. Le transfert d'une restauration utilise un pont interrogé toutes les secondes ; la fenêtre attend son accusé de réception avant de se fermer. Formats de fichiers/HTML seuls et OCR exclus.

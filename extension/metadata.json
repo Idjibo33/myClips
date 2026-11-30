@@ -1,0 +1,8 @@
+{
+  "uuid": "myclips@local.ismael",
+  "name": "MyClips",
+  "description": "Historique local des textes et images, avec application Rust.",
+  "shell-version": ["46", "50"],
+  "settings-schema": "org.gnome.shell.extensions.myclips",
+  "version": 1
+}

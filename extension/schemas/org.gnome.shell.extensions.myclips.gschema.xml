@@ -1,0 +1,12 @@
+<schemalist>
+  <schema id="org.gnome.shell.extensions.myclips" path="/org/gnome/shell/extensions/myclips/">
+    <key name="open-history" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;v']</default>
+      <summary>Raccourci d'ouverture</summary>
+    </key>
+    <key name="binary-path" type="s">
+      <default>''</default>
+      <summary>Chemin absolu du binaire Rust, vide pour ~/.local/bin/myclips</summary>
+    </key>
+  </schema>
+</schemalist>
