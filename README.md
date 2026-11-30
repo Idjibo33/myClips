@@ -2,13 +2,19 @@
 
 Historique des **textes et images** pour **Ubuntu GNOME sous Wayland**. Application native en **Rust / GTK4**, extension GNOME légère pour le presse-papiers et le raccourci global.
 
-L’installateur accepte GNOME 46 et 50. Les parcours principaux ont été vérifiés sur **GNOME 50.1**. Une nouvelle recette sur GNOME 46 reste à effectuer.
+L’installateur accepte GNOME 46 et 50. Les parcours principaux ont été vérifiés en session Wayland isolée sur **GNOME 46.0 et 50.1**.
 
 - Recherche dans les textes complets, miniatures PNG/JPEG, aperçu agrandi.
 - Favoris, déduplication, navigation au clavier et thème système.
 - Stockage local persistant, pause, suppression et effacement total confirmé.
 - Par défaut : 500 éléments / 200 Mio de contenus, réglables dans la fenêtre.
 - Super+Maj+V ouvre l'historique ; Entrée recopie, puis collez normalement.
+
+## Aperçu de l’interface
+
+| Historique avec une miniature et un favori | Recherche dans les textes copiés |
+| --- | --- |
+| ![Fenêtre MyClips avec une miniature, trois textes et un favori](docs/images/myclips-historique.png) | ![Fenêtre MyClips filtrée par le mot maquettes](docs/images/myclips-recherche.png) |
 
 ## Compiler
 
