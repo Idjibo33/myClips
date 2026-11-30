@@ -8,7 +8,15 @@ Sous GNOME 50.1 dans une session Wayland isolée, le raccourci global a ouvert M
 
 La recette avec XWayland actif a confirmé la capture du texte Unicode depuis un client X11. L’offre confidentielle est restée absente de l’historique après la fermeture du client Wayland, même quand Mutter a conservé le texte en mémoire sans son marqueur.
 
-Il reste à exécuter la recette complète sur GNOME 50.1 en session ordinaire, dont le verrouillage et l’essai avec un gestionnaire de mots de passe. GNOME 46 reste à revérifier.
+Dans une session GNOME 50.1 isolée, le passage au mode `unlock-dialog` a désactivé l’extension. Le binaire de test a reçu les copies effectuées avant et après ce mode. La copie réalisée pendant ce mode ne lui est pas parvenue.
+
+KeePassXC 2.7.10, avec un coffre fictif dans la session GNOME 50.1 isolée, a émis le marqueur `x-kde-passwordManagerHint`. Le binaire témoin a reçu le texte ordinaire copié avant et après l’essai. Il n’a reçu le mot de passe fictif ni à la copie ni après la fermeture de KeePassXC.
+
+L’installation utilisateur a compilé le binaire en mode release et installé le lanceur, l’extension et son schéma. Le binaire installé a conservé l’historique et l’état de la pause entre plusieurs processus sur une base de test. La découverte de l’extension dans la session ordinaire nécessite une reconnexion.
+
+Sous Ubuntu 24.04 dans un conteneur Wayland isolé avec GNOME 46.0, le raccourci a ouvert la fenêtre GTK. Après mise au premier plan, Entrée a recopié le PNG à l’identique. La base SQLite du binaire release a confirmé les captures Unicode et PNG, la confirmation de recopie et l’exclusion des offres confidentielles simulées et des copies en mode verrouillé.
+
+La recette en session ordinaire reste à effectuer sur GNOME 50.1 et 46, notamment le verrouillage depuis l’interface et la persistance après reconnexion. La capture XWayland reste à tester sur GNOME 46.
 
 ## Recette
 
