@@ -7,7 +7,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
-import {capturePlan, MAX_CAPTURE_BYTES, fitsCaptureBudget} from './capture-policy.js';
+import {capturePlan, isMarkedSecret, MAX_CAPTURE_BYTES, fitsCaptureBudget} from './capture-policy.js';
 
 const TYPE = St.ClipboardType.CLIPBOARD;
 const LIMIT = MAX_CAPTURE_BYTES;
@@ -26,6 +26,7 @@ export default class MyClips extends Extension {
         this._settings = this.getSettings();
         this._clipboard = St.Clipboard.get_default();
         this._selection = global.display.get_selection();
+        this._clipboardWasSecret = isMarkedSecret(this._clipboard.get_mimetypes(TYPE) ?? []);
         this._button = new PanelMenu.Button(0.0, 'MyClips');
         this._icon = new St.Icon({icon_name: 'edit-paste-symbolic', style_class: 'system-status-icon'});
         this._button.add_child(this._icon);
@@ -45,9 +46,9 @@ export default class MyClips extends Extension {
         Main.panel.addToStatusArea(this.uuid, this._button);
         this._bind();
         this._settingSignal = this._settings.connect('changed::open-history', () => this._bind());
-        this._selectionSignal = this._selection.connect('owner-changed', (_selection, type) => {
+        this._selectionSignal = this._selection.connect('owner-changed', (_selection, type, owner) => {
             if (type === Meta.SelectionType.SELECTION_CLIPBOARD)
-                this._capture();
+                this._capture(owner);
         });
         this._timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, () => {
             this._poll();
@@ -110,13 +111,18 @@ export default class MyClips extends Extension {
         });
     }
 
-    _capture() {
+    _capture(owner) {
         const serial = ++this._serial;
         const generation = this._generation;
         this._cancelRead();
-        if (!this._active || this._paused || Main.sessionMode.isLocked)
+        if (!this._active || !owner)
             return;
         const types = this._clipboard.get_mimetypes(TYPE) ?? [];
+        // Mutter may keep the last clipboard data in memory without its original marker.
+        this._clipboardWasSecret = isMarkedSecret(types) ||
+            (this._clipboardWasSecret && owner instanceof Meta.SelectionSourceMemory);
+        if (this._clipboardWasSecret || this._paused || Main.sessionMode.isLocked)
+            return;
         const plan = capturePlan(types);
         if (!plan) return;
         const budget = LIMIT - this._pendingBytes;

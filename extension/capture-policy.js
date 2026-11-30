@@ -1,7 +1,11 @@
 export const MAX_CAPTURE_BYTES = 200 * 1024 * 1024;
-export function capturePlan(types) {
+export function isMarkedSecret(types) {
     const secrets = ['x-kde-passwordManagerHint', 'application/x-kde-passwordManagerHint', 'application/x-keepassxc'];
-    if (types.some(type => secrets.includes(type))) return null;
+    return types.some(type => secrets.includes(type));
+}
+
+export function capturePlan(types) {
+    if (isMarkedSecret(types)) return null;
     const image = ['image/png', 'image/jpeg'].find(type => types.includes(type));
     if (image) return {source: image, mime: image};
     const source = ['text/plain;charset=utf-8', 'text/plain;charset=UTF-8', 'UTF8_STRING', 'text/plain'].find(type => types.includes(type));

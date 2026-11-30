@@ -6,7 +6,9 @@ Pour la recette complète, utiliser une session GNOME Wayland avec l’extension
 
 Sous GNOME 50.1 dans une session Wayland isolée, le raccourci global a ouvert MyClips. Le texte Unicode et le PNG ont été capturés et recopiés avec Entrée depuis le champ de recherche. Les données du presse-papiers après recopie étaient identiques aux données de test. La pause et le cycle de désactivation puis de réactivation ont aussi été vérifiés. Le texte proposé par un client Wayland a été capturé en l’absence du marqueur `x-kde-passwordManagerHint` et ignoré en sa présence. Le test graphique GTK a validé le rendu de l’historique dans un affichage virtuel séparé.
 
-Il reste à exécuter la recette complète sur GNOME 50.1 en session ordinaire, dont le verrouillage, la capture XWayland et l’essai avec un gestionnaire de mots de passe. GNOME 46 reste à revérifier.
+La recette avec XWayland actif a confirmé la capture du texte Unicode depuis un client X11. L’offre confidentielle est restée absente de l’historique après la fermeture du client Wayland, même quand Mutter a conservé le texte en mémoire sans son marqueur.
+
+Il reste à exécuter la recette complète sur GNOME 50.1 en session ordinaire, dont le verrouillage et l’essai avec un gestionnaire de mots de passe. GNOME 46 reste à revérifier.
 
 ## Recette
 
@@ -21,7 +23,7 @@ Il reste à exécuter la recette complète sur GNOME 50.1 en session ordinaire, 
 9. Fermer, rouvrir et redémarrer la session : historique et pause conservés ; capture disponible après activation de l'extension.
 10. Désactiver/réactiver l'extension plusieurs fois : un seul menu et un seul raccourci, pas de capture une fois désactivée. La fenêtre indique la déconnexion après cinq secondes.
 11. Modifier le raccourci dans les préférences. Tester une combinaison disponible puis une combinaison en conflit ; vérifier le signalement.
-12. Copier depuis un gestionnaire de mots de passe émettant x-kde-passwordManagerHint : aucune capture. Les applications sans marqueur ne peuvent pas être identifiées automatiquement. Vérifier l'absence de capture pendant le verrouillage de session.
+12. Copier depuis un gestionnaire de mots de passe émettant `x-kde-passwordManagerHint`. Vérifier l’absence de capture à la copie et après fermeture du gestionnaire. Copier ensuite un texte ordinaire pour vérifier que la capture reprend. Les applications sans marqueur ne peuvent pas être identifiées automatiquement. Vérifier l’absence de capture pendant le verrouillage de session.
 13. Vérifier thème clair/sombre, petite fenêtre, longs textes sans espace, historique vide, filtre sans résultat et gros historique. Les boutons étoile, suppression et aperçu ne doivent pas restaurer accidentellement le contenu.
 
 Limites connues : un changement de presse-papiers plus rapide que la lecture asynchrone peut être manqué. Le transfert d'une restauration utilise un pont interrogé toutes les secondes ; la fenêtre attend son accusé de réception avant de se fermer. Formats de fichiers/HTML seuls et OCR exclus.
