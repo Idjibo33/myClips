@@ -1,18 +1,35 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-command -v cargo >/dev/null || { echo 'Installez Rust : https://rust-lang.org/tools/install/' >&2; exit 1; }
+case "${1:-}" in
+    '') build=true ;;
+    --prebuilt) build=false ;;
+    *) echo 'Usage : bash scripts/install.sh [--prebuilt]' >&2; exit 1 ;;
+esac
+if (( $# > 1 )); then
+    echo 'Usage : bash scripts/install.sh [--prebuilt]' >&2
+    exit 1
+fi
 command -v glib-compile-schemas >/dev/null
 version=$(gnome-shell --version)
 if [[ "$version" != 'GNOME Shell 46.'* && "$version" != 'GNOME Shell 50.'* ]]; then
     echo "Versions ciblées : GNOME 46 et 50. Version détectée : $version" >&2
     exit 1
 fi
-cargo build --release --locked
+binary=target/release/myclips
+if "$build"; then
+    command -v cargo >/dev/null || { echo 'Installez Rust : https://rust-lang.org/tools/install/' >&2; exit 1; }
+    cargo build --release --locked
+    binary="${CARGO_TARGET_DIR:-target}/release/myclips"
+fi
+if [[ ! -x "$binary" ]]; then
+    echo "Binaire MyClips introuvable : $binary" >&2
+    exit 1
+fi
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
 extension_dir="$data_dir/gnome-shell/extensions/myclips@local.ismael"
 install -d "$HOME/.local/bin" "$data_dir/applications" "$extension_dir/schemas"
-install -m 755 target/release/myclips "$HOME/.local/bin/myclips"
+install -m 755 "$binary" "$HOME/.local/bin/myclips"
 install -m 644 extension/extension.js extension/capture-policy.js extension/prefs.js extension/metadata.json "$extension_dir/"
 install -m 644 extension/schemas/*.xml "$extension_dir/schemas/"
 glib-compile-schemas --strict "$extension_dir/schemas"

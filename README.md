@@ -1,68 +1,66 @@
 # MyClips
 
-Historique des **textes et images** pour **Ubuntu GNOME sous Wayland**. Application native en **Rust / GTK4**, extension GNOME légère pour le presse-papiers et le raccourci global.
+MyClips garde un historique local des textes et images copiés sous Ubuntu GNOME Wayland. Ouvrez l’historique avec **Super+Maj+V**, recherchez une copie, puis appuyez sur **Entrée** pour la remettre dans le presse-papiers.
 
-L’installateur accepte GNOME 46 et 50. Les parcours principaux ont été vérifiés en session Wayland isolée sur **GNOME 46.0 et 50.1**.
+## Télécharger et installer
 
-- Recherche dans les textes complets, miniatures PNG/JPEG, aperçu agrandi.
-- Favoris, déduplication, navigation au clavier et thème système.
-- Stockage local persistant, pause, suppression et effacement total confirmé.
-- Par défaut : 500 éléments / 200 Mio de contenus, réglables dans la fenêtre.
-- Super+Maj+V ouvre l'historique ; Entrée recopie, puis collez normalement.
+**Configuration vérifiée** — Ubuntu x86-64 sous Wayland, avec GNOME Shell 46.0 ou 50.1. L’archive contient le binaire Rust et l’extension GNOME. L’installation se fait dans votre profil et ne demande ni Cargo ni privilèges administrateur.
 
-## Aperçu de l’interface
+1. Ouvrez la [dernière version stable](https://github.com/Idjibo33/myClips/releases/latest). Téléchargez `myclips-linux-x86_64.tar.gz` et `myclips-linux-x86_64.tar.gz.sha256` dans le même dossier. Le dépôt est privé et l’accès aux téléchargements nécessite un compte GitHub autorisé.
+2. Depuis ce dossier, vérifiez et installez l’archive.
 
-| Historique avec une miniature et un favori | Recherche dans les textes copiés |
-| --- | --- |
-| ![Fenêtre MyClips avec une miniature, trois textes et un favori](docs/images/myclips-historique.png) | ![Fenêtre MyClips filtrée par le mot maquettes](docs/images/myclips-recherche.png) |
+   ```bash
+   sha256sum -c myclips-linux-x86_64.tar.gz.sha256
+   tar -xzf myclips-linux-x86_64.tar.gz
+   cd myclips-linux-x86_64
+   bash scripts/install.sh --prebuilt
+   ```
 
-## Compiler
+3. À la première installation, déconnectez-vous de GNOME puis reconnectez-vous. Activez ensuite l’extension.
 
-Installer Rust et les dépendances de développement Ubuntu :
+   ```bash
+   gnome-extensions enable myclips@local.ismael
+   ```
 
-```bash
-sudo apt install build-essential pkg-config libgtk-4-dev
-# Rust : https://rust-lang.org/tools/install/
-cargo build --locked
-cargo run --locked
-```
+4. Copiez un nouveau texte et ouvrez **MyClips** depuis le menu des applications ou avec **Super+Maj+V**.
 
-La fenêtre fonctionne sans l'extension, mais la capture et la restauration nécessitent cette dernière. Elle indique explicitement la déconnexion.
+Les **versions de test** sont signalées comme préversions sur la [page des versions](https://github.com/Idjibo33/myClips/releases). Le même installateur permet de passer d’une version à l’autre. L’historique est conservé dans un dossier distinct.
 
-## Installer pour votre utilisateur
+## Utiliser MyClips
 
-```bash
-bash scripts/install.sh
-```
+- Recherchez dans le texte complet et utilisez les flèches pour parcourir les résultats. **Entrée** recopie l’élément dans le presse-papiers. Collez-le ensuite dans l’application de votre choix.
+- Gardez une copie avec l’étoile. Les images PNG et JPEG ont une miniature et un aperçu agrandi.
+- Le menu MyClips de la fenêtre donne accès aux limites de stockage et à l’effacement avec confirmation. La capture peut être mise en pause depuis la fenêtre ou la barre GNOME.
+- Pour changer le raccourci, ouvrez ses préférences depuis le menu MyClips de la barre GNOME, cliquez sur **Modifier le raccourci…**, appuyez sur la combinaison et confirmez.
 
-L'installation compile le binaire, copie l'extension dans le répertoire utilisateur et crée le lanceur d'application. Après une première installation, déconnectez/reconnectez la session Wayland puis activez :
+![Historique MyClips avec une miniature et un favori](docs/images/myclips-historique.png)
 
-```bash
-gnome-extensions enable myclips@local.ismael
-```
-
-L'extension démarre ensuite avec la session. Son menu donne accès à l'application, à la pause et aux préférences du raccourci. Pour arrêter la capture :
-
-```bash
-gnome-extensions disable myclips@local.ismael
-```
+Si la fenêtre indique **Extension GNOME déconnectée**, vérifiez son état avec `gnome-extensions info myclips@local.ismael`. Si GNOME ne trouve pas l’extension après installation, reconnectez-vous à la session Wayland.
 
 ## Confidentialité et limites
 
-Les contenus sont conservés dans `$XDG_DATA_HOME/myclips/history.db` ou `~/.local/share/myclips/history.db`. Répertoire privé (0700), base privée (0600). Aucun réseau ; les contenus ne sont **pas chiffrés**. La pause persiste après redémarrage.
+L’historique est stocké dans `$XDG_DATA_HOME/myclips/history.db` ou `~/.local/share/myclips/history.db`. La base est locale, privée et non chiffrée. Les marqueurs de confidentialité connus sont filtrés. Mettez la capture en pause pour les applications qui n’émettent pas de marqueur.
 
-Les marqueurs de secret connus sont exclus avant lecture, sans garantie de reconnaître les mots de passe provenant d'applications qui ne les émettent pas. Utilisez la pause pour les contenus sensibles. Effacer l'historique ne vide pas le presse-papiers système et ne garantit pas un effacement physique des blocs d'un SSD ou des sauvegardes.
+Les limites par défaut sont de 500 éléments et 200 Mio de contenu. Les favoris comptent dans ces limites et restent protégés de l’éviction automatique. Effacer l’historique laisse le presse-papiers système en place.
 
-Les limites portent sur les contenus ; SQLite ajoute une surcharge. Les favoris comptent dans les limites mais ne sont pas évincés automatiquement. Si les favoris empêchent l'ajout, le blocage est affiché ; la capture reprend pour les nouvelles copies après libération d'espace ou augmentation des limites. Une copie de plus de 200 Mio est refusée. Seuls texte brut UTF-8 et images PNG/JPEG sont pris en charge, sans OCR ni synchronisation.
-
-La fenêtre attend la confirmation de GNOME avant de se fermer après une recopie. Une copie qui change avant la fin de sa lecture peut être manquée. L’extension nécessite GNOME Shell.
-
-## Vérification et structure
+## Développer et vérifier
 
 ```bash
+sudo apt install build-essential pkg-config libgtk-4-dev nodejs
+cargo build --locked
 bash scripts/check.sh
+bash scripts/install.sh
 ```
 
-Tests réels du bureau : [docs/manual-tests.md](docs/manual-tests.md).
+Installez [Rust](https://rustup.rs/) avec `rustfmt` et `clippy` pour exécuter les contrôles. L’interface GTK et le stockage SQLite se trouvent dans `src/`. L’extension et les préférences du raccourci se trouvent dans `extension/`. Les tests Rust et JavaScript sont dans `tests/`. [Architecture et périmètre](docs/design.md) · [Recette GNOME](docs/manual-tests.md)
 
-`src/store.rs` : transactions SQLite et règles métier ; `src/ui.rs` : interface Rust ; `src/main.rs` : protocole CLI ; `extension/` : intégration GNOME ; `tests/` : vérification du stockage et du protocole. Le [périmètre et les choix techniques](docs/design.md) décrivent le comportement validé.
+## Publier une version
+
+| Destination de la PR | Publication GitHub |
+| --- | --- |
+| `main` | Version stable après chaque fusion, tag de la forme `v0.1.0+pr.12` |
+| `develop` | Préversion après **Squash and merge**, tag de la forme `v0.1.0-test.12` |
+
+Le [workflow de release](.github/workflows/release.yml) vérifie la PR associée au commit et publie après validation du build. Les PR ouvertes ou mises à jour exécutent les contrôles et produisent un artefact Actions. Utilisez **Squash and merge** pour `develop`. Le workflow écarte les fusions à plusieurs parents et les mises à jour avec plusieurs commits. GitHub ne distingue pas de façon fiable un squash d’un rebase à un seul commit dans ces données.
+
+Pour initialiser le canal de test, créez `develop` depuis `main` une fois le workflow fusionné, afin que les deux branches contiennent la configuration Actions.
