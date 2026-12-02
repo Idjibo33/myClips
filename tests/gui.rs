@@ -27,6 +27,11 @@ fn renders_history_and_image_thumbnail() {
             .expect("Fenêtre principale");
         assert_eq!(window.title().as_deref(), Some("MyClips"));
         assert!(window.is_visible());
+        assert!(window
+            .titlebar()
+            .is_some_and(|bar| bar.is::<gtk::HeaderBar>()));
+        assert!(window.lookup_action("storage-settings").is_some());
+        assert!(window.lookup_action("clear-history").is_some());
         let mut labels = Vec::new();
         collect_labels(window.upcast_ref(), &mut labels);
         assert!(

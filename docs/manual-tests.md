@@ -30,7 +30,7 @@ La recette en session ordinaire reste à effectuer sur GNOME 50.1 et 46, notamme
 8. Effacement total : annuler laisse l'historique intact ; confirmer supprime textes, images et favoris, y compris la demande de restauration en attente. Le presse-papiers actuel n'est pas effacé.
 9. Fermer, rouvrir et redémarrer la session : historique et pause conservés ; capture disponible après activation de l'extension.
 10. Désactiver/réactiver l'extension plusieurs fois : un seul menu et un seul raccourci, pas de capture une fois désactivée. La fenêtre indique la déconnexion après cinq secondes.
-11. Modifier le raccourci dans les préférences. Tester une combinaison disponible puis une combinaison en conflit ; vérifier le signalement.
+11. Dans les préférences, cliquer sur « Modifier le raccourci… », appuyer sur la combinaison et vérifier les touches affichées avant de cliquer sur « Appliquer ». Tester Échap, le retour au raccourci par défaut et le signalement d’un conflit dans GNOME.
 12. Copier depuis un gestionnaire de mots de passe émettant `x-kde-passwordManagerHint`. Vérifier l’absence de capture à la copie et après fermeture du gestionnaire. Copier ensuite un texte ordinaire pour vérifier que la capture reprend. Les applications sans marqueur ne peuvent pas être identifiées automatiquement. Vérifier l’absence de capture pendant le verrouillage de session.
 13. Vérifier thème clair/sombre, petite fenêtre, longs textes sans espace, historique vide, filtre sans résultat et gros historique. Les boutons étoile, suppression et aperçu ne doivent pas restaurer accidentellement le contenu.
 

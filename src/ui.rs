@@ -77,19 +77,17 @@ fn build(app: &gtk::Application, store: Store) {
     let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
     window.set_child(Some(&root));
     let header = gtk::HeaderBar::new();
-    let heading = gtk::Box::new(gtk::Orientation::Vertical, 1);
-    let title = gtk::Label::new(Some("MyClips"));
-    title.add_css_class("title");
-    heading.append(&title);
-    let subtitle = gtk::Label::new(Some("Vos copies, à portée de main"));
-    subtitle.add_css_class("dim-label");
-    heading.append(&subtitle);
-    header.set_title_widget(Some(&heading));
-    let settings = icon_button("emblem-system-symbolic", "Réglages du stockage");
-    header.pack_end(&settings);
-    let clear = icon_button("edit-clear-all-symbolic", "Effacer tout l'historique");
-    header.pack_start(&clear);
-    root.append(&header);
+    let menu = gio::Menu::new();
+    menu.append(Some("Réglages du stockage…"), Some("win.storage-settings"));
+    menu.append(Some("Effacer l’historique…"), Some("win.clear-history"));
+    let menu_button = gtk::MenuButton::builder()
+        .icon_name("open-menu-symbolic")
+        .tooltip_text("Menu MyClips")
+        .menu_model(&menu)
+        .build();
+    menu_button.update_property(&[gtk::accessible::Property::Label("Menu MyClips")]);
+    header.pack_end(&menu_button);
+    window.set_titlebar(Some(&header));
     let controls = gtk::Box::new(gtk::Orientation::Vertical, 12);
     controls.add_css_class("controls");
     let search = gtk::SearchEntry::builder()
@@ -170,11 +168,15 @@ fn build(app: &gtk::Application, store: Store) {
     }
     {
         let ui = ui.clone();
-        settings.connect_clicked(move |_| ui.settings());
+        let settings = gio::SimpleAction::new("storage-settings", None);
+        settings.connect_activate(move |_, _| ui.settings());
+        window.add_action(&settings);
     }
     {
         let ui = ui.clone();
-        clear.connect_clicked(move |_| ui.confirm_clear());
+        let clear = gio::SimpleAction::new("clear-history", None);
+        clear.connect_activate(move |_, _| ui.confirm_clear());
+        window.add_action(&clear);
     }
     {
         let ui = ui.clone();
