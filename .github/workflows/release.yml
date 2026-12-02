@@ -1,0 +1,129 @@
+name: Build and release MyClips
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  release-channel:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      channel: ${{ steps.detect.outputs.channel }}
+      pull_request: ${{ steps.detect.outputs.pull_request }}
+    steps:
+      - if: github.event_name == 'push'
+        id: detect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+          COMMIT: ${{ github.sha }}
+          BEFORE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          # Only publish the commit GitHub recorded as the result of a merged PR.
+          for attempt in 1 2 3 4 5; do
+            pr=$(gh api "repos/$REPO/commits/$COMMIT/pulls" |
+              jq -r --arg branch "$BRANCH" --arg sha "$COMMIT" --arg repo "$REPO" \
+                'map(select(.base.ref == $branch and .base.repo.full_name == $repo and
+                  .merged_at != null and .merge_commit_sha == $sha)) | first | .number // empty')
+            if [[ -n "$pr" ]]; then break; fi
+            if (( attempt < 5 )); then sleep 3; fi
+          done
+          if [[ -z "$pr" ]]; then
+            echo 'No matching merged pull request. Skipping release.'
+            exit 0
+          fi
+
+          channel=stable
+          if [[ "$BRANCH" == develop ]]; then
+            parents=$(gh api "repos/$REPO/commits/$COMMIT" --jq '[.parents[].sha] | join(" ")')
+            if [[ "$parents" != "$BEFORE" ]]; then
+              echo 'Test releases require Squash and merge into develop.'
+              exit 0
+            fi
+            channel=test
+          fi
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+          echo "pull_request=$pr" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: release-channel
+    if: github.event_name == 'pull_request' || needs.release-channel.outputs.channel != ''
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev gsettings-desktop-schemas xvfb xauth
+          rustup toolchain install 1.93.1 --profile minimal --component rustfmt,clippy
+          rustup override set 1.93.1
+      - name: Run project checks
+        run: |
+          bash scripts/check.sh
+          dbus-run-session -- xvfb-run -a cargo test --locked --test gui -- --ignored
+      - name: Build and package
+        id: package
+        run: |
+          cargo build --release --locked
+          bash scripts/package-release.sh dist
+          (cd dist && sha256sum -c myclips-linux-x86_64.tar.gz.sha256)
+          version=$(cargo metadata --locked --no-deps --format-version 1 |
+            jq -er '.packages[] | select(.name == "myclips") | .version')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: myclips-linux-x86_64
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    needs: [release-channel, build]
+    if: github.event_name == 'push' && needs.release-channel.outputs.channel != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: myclips-linux-x86_64
+          path: dist
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+          CHANNEL: ${{ needs.release-channel.outputs.channel }}
+          PR: ${{ needs.release-channel.outputs.pull_request }}
+          VERSION: ${{ needs.build.outputs.version }}
+        shell: bash
+        run: |
+          (cd dist && sha256sum -c myclips-linux-x86_64.tar.gz.sha256)
+          tag="v$VERSION+pr.$PR"
+          options=()
+          if [[ "$CHANNEL" == test ]]; then
+            tag="v$VERSION-test.$PR"
+            options+=(--prerelease --latest=false)
+          fi
+          if gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Release $tag already exists."
+            exit 0
+          fi
+          gh release create "$tag" dist/myclips-linux-x86_64.tar.gz \
+            dist/myclips-linux-x86_64.tar.gz.sha256 --repo "$REPO" \
+            --target "$COMMIT" --title "MyClips $tag" \
+            --notes "Built from commit $COMMIT after merging PR #$PR. See the README for installation instructions." \
+            "${options[@]}"
